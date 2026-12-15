@@ -53,7 +53,7 @@ const SLIDES: Slide[] = [
     key: 'ask',
     eyebrow: 'JUST ASK',
     title: 'Tell us what you need,\nin your own words',
-    body: 'Pick a service, or describe your goal and let us work it out. Not sure where to start? Business Ideas suggests what works for your sector.',
+    body: 'Pick a service, or describe your goal and let us work it out. Not sure where to start? Business Marketing Ideas suggests what works for your sector.',
     icon: 'message-text-outline',
     accent: '#60A5FA',
     background: ['#0A1330', '#15295E', '#0A1330'],

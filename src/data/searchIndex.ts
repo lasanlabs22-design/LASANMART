@@ -193,7 +193,7 @@ export function search(rawQuery: string): SearchResult[] {
         result: {
           id: s.id,
           label: `Ideas for ${s.label}`,
-          sublabel: 'Business Ideas',
+          sublabel: 'Business Marketing Ideas',
           icon: s.icon,
           color: '#12B3A0',
           kind: 'idea',

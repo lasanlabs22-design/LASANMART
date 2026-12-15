@@ -77,7 +77,7 @@ export const faqs: Faq[] = [
     id: 'r4',
     question: 'Do I have to know exactly what I need?',
     answer:
-      'No. Describe your goal in your own words and our team will suggest what fits. If you are unsure where to start, try the Business Ideas section — it suggests what works for your sector.',
+      'No. Describe your goal in your own words and our team will suggest what fits. If you are unsure where to start, try the Business Marketing Ideas section — it suggests what works for your sector.',
     category: 'requests',
   },
   {
