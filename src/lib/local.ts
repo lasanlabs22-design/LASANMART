@@ -1,6 +1,10 @@
 import { Linking } from 'react-native';
-import { localCategory } from '../data/localCategories';
-import { localServices } from '../data/localServices';
+import {
+  localCategories,
+  localCategory,
+  LocalCategory,
+} from '../data/localCategories';
+import { localServices, LocalService } from '../data/localServices';
 import { distanceKm } from './hoardings';
 
 export type LocalBusiness = {
@@ -25,6 +29,14 @@ export type MyListing = LocalBusiness & {
   status: 'pending' | 'live' | 'rejected' | 'hidden';
   /** What the team asked them to fix */
   reviewNote: string | null;
+};
+
+/** One line on where the owner's listing stands */
+export const LISTING_TEXT: Record<MyListing['status'], string> = {
+  live: 'Live. Customers can find you here.',
+  pending: 'Our team is checking your listing.',
+  rejected: 'Needs a change. Tap to see what.',
+  hidden: 'Not showing right now. Tap for details.',
 };
 
 export type LocalResult = { business: LocalBusiness; km: number | null };
@@ -111,12 +123,18 @@ function stem(word: string): string {
   return SAME[w] ?? w;
 }
 
+/** So a slip in "electrican" is still one letter from "Electricians" */
+const singular = (word: string) => word.replace(/s$/, '');
+
 /** 2 for the same word in any form, 1 for the start of one or a slip, else 0 */
 function closeness(text: string, word: string): number {
   let best = 0;
   for (const t of toWords(text)) {
     if (t === word || stem(t) === stem(word)) return 2;
-    if (t.startsWith(word) || (word.length >= 5 && oneLetterOff(t, word)))
+    if (
+      t.startsWith(word) ||
+      (word.length >= 5 && oneLetterOff(singular(t), singular(word)))
+    )
       best = 1;
   }
   return best;
@@ -157,6 +175,53 @@ function offers(b: LocalBusiness, service: string): number {
   if (b.services.some(has)) return 2;
   return has(b.name) ? 1 : 0;
 }
+
+/** Our own services that fit what an owner typed, closest first */
+export function searchServices(typed: string): LocalService[] {
+  return rankServices(typed).map((r) => r.service);
+}
+
+function rankServices(typed: string) {
+  const all = toWords(typed);
+  const useful = all.filter((w) => !FILLER.has(w));
+  const words = useful.length > 0 ? useful : all;
+  if (words.length === 0) return [];
+
+  return localServices
+    .map((service) => {
+      const fits = words.map((w) => closeness(service.label, w));
+      return {
+        service,
+        score: fits.includes(0) ? 0 : fits.reduce((a, b) => a + b, 0),
+      };
+    })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+/** Categories by their own words, or by the services in them */
+export function searchCategories(typed: string): LocalCategory[] {
+  const words = toWords(typed);
+  if (words.length === 0) return localCategories;
+
+  // Only the closest, or "AC" brings up accountants as well
+  const ranked = rankServices(typed);
+  const within = new Set(
+    ranked
+      .filter((r) => r.score === ranked[0].score)
+      .map((r) => r.service.categoryId)
+  );
+  const found = localCategories.filter(
+    (c) =>
+      within.has(c.id) ||
+      words.every((w) => closeness([c.label, ...c.keywords].join(' '), w) > 0)
+  );
+  // Nothing fits, which is what Others is for
+  return found.length > 0
+    ? found
+    : localCategories.filter((c) => c.id === 'other');
+}
+
 /** Best match first when searching, then nearest first */
 export function findLocal(
   businesses: LocalBusiness[],

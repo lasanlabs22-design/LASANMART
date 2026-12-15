@@ -27,7 +27,7 @@ import {
   LocalService,
 } from '../data/localServices';
 import { localServiceArt } from '../data/localServiceArt';
-import { MyListing } from '../lib/local';
+import { LISTING_TEXT, MyListing } from '../lib/local';
 
 /** Two rows of five, the last one being "More" */
 const FIRST_CATEGORIES = 9;
@@ -327,13 +327,6 @@ function ServiceCard({
 
 /* ---------- For owners ---------- */
 
-const MINE_TEXT: Record<MyListing['status'], string> = {
-  live: 'Live. Customers can find you here.',
-  pending: 'Our team is checking your listing.',
-  rejected: 'Needs a change. Tap to see what.',
-  hidden: 'Not showing right now. Tap for details.',
-};
-
 function ListBusinessCard({
   company,
   mine,
@@ -370,7 +363,7 @@ function ListBusinessCard({
           </Text>
           <Text style={styles.joinText}>
             {mine
-              ? MINE_TEXT[mine.status]
+              ? LISTING_TEXT[mine.status]
               : "Get found by customers near you. It's free."}
           </Text>
         </View>

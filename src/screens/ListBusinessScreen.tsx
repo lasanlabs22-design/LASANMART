@@ -23,9 +23,11 @@ import { fonts } from '../theme/typography';
 import { useAuth } from '../context/AuthContext';
 import HeaderInset from '../components/HeaderInset';
 import LocalCategoryArt from '../components/LocalCategoryArt';
+import LocalCategoryPicker from '../components/LocalCategoryPicker';
+import LocalServicePicker from '../components/LocalServicePicker';
 import ContactDetailsSheet from '../components/ContactDetailsSheet';
 import { cityFrom } from '../components/HomeHeader';
-import { localCategories } from '../data/localCategories';
+import { localCategories, localCategory } from '../data/localCategories';
 import { localServices } from '../data/localServices';
 import { businessSectors } from '../data/businessSectors';
 import { hasVerifiedPhone, verifiedPhoneNumber } from '../lib/phoneAuth';
@@ -88,6 +90,18 @@ function areaFrom(address: string): string {
   return parts[parts.length - 1] ?? '';
 }
 
+/** Where most of these services belong, the first one deciding a tie */
+function categoryFor(services: string[]): string | null {
+  const count = new Map<string, number>();
+  for (const label of services) {
+    const id = localServices.find((s) => s.label === label)?.categoryId;
+    if (id) count.set(id, (count.get(id) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  for (const [id, n] of count) if (!best || n > count.get(best)!) best = id;
+  return best;
+}
+
 /** A business owner adding themselves to Local, or changing what's there */
 export default function ListBusinessScreen({ navigation }: any) {
   const insets = useSafeAreaInsets();
@@ -107,7 +121,9 @@ export default function ListBusinessScreen({ navigation }: any) {
     return localCategories.find((c) => c.sectorId === sector.id)?.id ?? 'other';
   });
   const [services, setServices] = useState<string[]>([]);
-  const [serviceDraft, setServiceDraft] = useState('');
+  const [picking, setPicking] = useState<'services' | 'category' | null>(null);
+  /** Once they choose a category themselves, services stop changing it */
+  const ownCategory = useRef(false);
   const [about, setAbout] = useState(profile.companyDescription);
   const [photos, setPhotos] = useState<string[]>(
     profile.companyLogoUri ? [profile.companyLogoUri] : []
@@ -131,6 +147,7 @@ export default function ListBusinessScreen({ navigation }: any) {
         setListing(mine);
         setName(mine.name);
         setCategoryId(mine.categoryId);
+        ownCategory.current = true;
         setServices(mine.services);
         setAbout(mine.about ?? '');
         setPhotos(mine.photos);
@@ -171,17 +188,9 @@ export default function ListBusinessScreen({ navigation }: any) {
     setCity(cityFrom(profile.address));
   }, [profile.latitude, profile.longitude, profile.address]);
 
-  const withDraft = (): string[] => {
-    const next = serviceDraft.trim().slice(0, 40);
-    const known = services.some((s) => s.toLowerCase() === next.toLowerCase());
-    return next && !known && services.length < MAX_SERVICES
-      ? [...services, next]
-      : services;
-  };
-
-  const addService = () => {
-    setServices(withDraft());
-    setServiceDraft('');
+  const changeServices = (next: string[]) => {
+    setServices(next);
+    if (!ownCategory.current) setCategoryId((id) => categoryFor(next) ?? id);
   };
 
   const addPhoto = async () => {
@@ -206,7 +215,7 @@ export default function ListBusinessScreen({ navigation }: any) {
       const saved = await saveMyListing({
         name: name.trim(),
         category: categoryId as string,
-        services: withDraft(),
+        services,
         about: about.trim(),
         address: address.trim(),
         area: area.trim(),
@@ -241,10 +250,10 @@ export default function ListBusinessScreen({ navigation }: any) {
     const missing =
       name.trim().length < 2
         ? 'Add your business name.'
-        : !categoryId
-          ? 'Choose a category.'
-          : withDraft().length === 0
-            ? 'Add at least one service, like "Plumber" or "Haircut".'
+        : services.length === 0
+          ? 'Choose at least one service.'
+          : !categoryId
+            ? 'Choose a category.'
             : !pin
               ? 'Set your location on the map.'
               : area.trim().length < 2 || city.trim().length < 2
@@ -257,7 +266,6 @@ export default function ListBusinessScreen({ navigation }: any) {
       Alert.alert('Almost there', missing);
       return;
     }
-    addService();
 
     // Their number is what customers will call, so it must be proven theirs
     if (!hasVerifiedPhone() || profile.name.trim().length < 2)
@@ -316,12 +324,7 @@ export default function ListBusinessScreen({ navigation }: any) {
       ]
     );
 
-  // The names customers tap in Local, so the two always match
-  const typed = serviceDraft.trim().toLowerCase();
-  const ideas = localServices
-    .filter((s) => s.categoryId === categoryId && !services.includes(s.label))
-    .filter((s) => !typed || s.label.toLowerCase().includes(typed));
-
+  const category = categoryId ? localCategory(categoryId) : undefined;
   const status = listing ? STATUS[listing.status] : null;
   const phone = verifiedPhoneNumber();
 
@@ -409,37 +412,9 @@ export default function ListBusinessScreen({ navigation }: any) {
               maxLength={80}
             />
 
-            <Text style={styles.label}>Category</Text>
-            <View style={styles.categories}>
-              {localCategories.map((c) => {
-                const active = c.id === categoryId;
-                return (
-                  <TouchableOpacity
-                    key={c.id}
-                    style={[styles.category, active && styles.categoryActive]}
-                    activeOpacity={0.8}
-                    onPress={() => setCategoryId(c.id)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: active }}
-                  >
-                    <LocalCategoryArt category={c} size={52} />
-                    <Text
-                      style={[
-                        styles.categoryText,
-                        active && { color: colors.primary },
-                      ]}
-                      numberOfLines={2}
-                    >
-                      {c.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <Text style={styles.label}>Services</Text>
+            <Text style={styles.label}>What do you do?</Text>
             <Text style={styles.hint}>
-              What would a customer search for? Add up to {MAX_SERVICES}.
+              Customers find you by these. Choose up to {MAX_SERVICES}.
             </Text>
             {services.length > 0 && (
               <View style={styles.services}>
@@ -448,7 +423,7 @@ export default function ListBusinessScreen({ navigation }: any) {
                     key={s}
                     style={styles.service}
                     onPress={() =>
-                      setServices((prev) => prev.filter((x) => x !== s))
+                      changeServices(services.filter((x) => x !== s))
                     }
                     accessibilityRole="button"
                     accessibilityLabel={`Remove ${s}`}
@@ -463,56 +438,58 @@ export default function ListBusinessScreen({ navigation }: any) {
                 ))}
               </View>
             )}
-            {services.length < MAX_SERVICES && (
-              <View style={styles.addRow}>
-                <TextInput
-                  style={[styles.input, { flex: 1 }]}
-                  value={serviceDraft}
-                  onChangeText={setServiceDraft}
-                  onSubmitEditing={addService}
-                  submitBehavior="submit"
-                  returnKeyType="done"
-                  placeholder="e.g. AC repair"
-                  placeholderTextColor={colors.textLight}
-                  maxLength={40}
-                />
-                <TouchableOpacity
-                  style={[
-                    styles.addButton,
-                    !serviceDraft.trim() && { opacity: 0.4 },
-                  ]}
-                  onPress={addService}
-                  disabled={!serviceDraft.trim()}
-                >
-                  <Text style={styles.addText}>Add</Text>
-                </TouchableOpacity>
-              </View>
-            )}
+            <TouchableOpacity
+              style={styles.place}
+              activeOpacity={0.8}
+              onPress={() => setPicking('services')}
+              accessibilityRole="button"
+            >
+              <MaterialCommunityIcons
+                name="magnify"
+                size={22}
+                color={colors.primary}
+              />
+              <Text style={styles.placeText}>
+                {services.length > 0
+                  ? 'Add or change services'
+                  : `Choose from ${localServices.length} services`}
+              </Text>
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={22}
+                color={colors.primary}
+              />
+            </TouchableOpacity>
 
-            {services.length < MAX_SERVICES && ideas.length > 0 && (
-              <View style={styles.ideas}>
-                {ideas.map((s) => (
-                  <TouchableOpacity
-                    key={s.label}
-                    style={styles.idea}
-                    activeOpacity={0.75}
-                    onPress={() => {
-                      setServices((prev) => [...prev, s.label]);
-                      setServiceDraft('');
-                    }}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Add ${s.label}`}
-                  >
-                    <MaterialCommunityIcons
-                      name="plus"
-                      size={14}
-                      color={colors.textLight}
-                    />
-                    <Text style={styles.ideaText}>{s.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
+            <Text style={styles.label}>Category</Text>
+            <Text style={styles.hint}>
+              We fill this in from your services. Change it if it isn't right.
+            </Text>
+            <TouchableOpacity
+              style={styles.place}
+              activeOpacity={0.8}
+              onPress={() => setPicking('category')}
+              accessibilityRole="button"
+              accessibilityLabel={`Category, ${category?.label ?? 'not chosen'}`}
+            >
+              {category ? (
+                <LocalCategoryArt category={category} size={34} />
+              ) : (
+                <MaterialCommunityIcons
+                  name="shape-outline"
+                  size={22}
+                  color={colors.primary}
+                />
+              )}
+              <Text style={styles.placeText}>
+                {category?.label ?? 'Choose a category'}
+              </Text>
+              <MaterialCommunityIcons
+                name="chevron-down"
+                size={22}
+                color={colors.primary}
+              />
+            </TouchableOpacity>
 
             <Text style={styles.label}>
               About <Text style={styles.optional}>(optional)</Text>
@@ -664,6 +641,22 @@ export default function ListBusinessScreen({ navigation }: any) {
         </KeyboardAvoidingView>
       )}
 
+      <LocalServicePicker
+        visible={picking === 'services'}
+        selected={services}
+        max={MAX_SERVICES}
+        onChange={changeServices}
+        onClose={() => setPicking(null)}
+      />
+      <LocalCategoryPicker
+        visible={picking === 'category'}
+        selected={categoryId}
+        onPick={(id) => {
+          ownCategory.current = true;
+          setCategoryId(id);
+        }}
+        onClose={() => setPicking(null)}
+      />
       <ContactDetailsSheet
         visible={sheetOpen}
         onClose={() => setSheetOpen(false)}
@@ -773,30 +766,6 @@ const styles = StyleSheet.create({
   },
   multiline: { minHeight: 92, textAlignVertical: 'top' },
 
-  categories: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
-  category: {
-    width: '25%',
-    alignItems: 'center',
-    paddingVertical: 9,
-    paddingHorizontal: 2,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  categoryActive: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  categoryText: {
-    fontFamily: fonts.bodyBold,
-    fontSize: 11,
-    lineHeight: 14,
-    height: 28,
-    color: colors.textDark,
-    textAlign: 'center',
-    marginTop: 6,
-  },
-
   services: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -816,32 +785,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyBold,
     fontSize: 12.5,
     color: colors.primary,
-  },
-  addRow: { flexDirection: 'row', gap: 9 },
-  addButton: {
-    minHeight: 48,
-    paddingHorizontal: 20,
-    borderRadius: 13,
-    backgroundColor: colors.primarySoft,
-    justifyContent: 'center',
-  },
-  addText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.primary },
-
-  ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 11 },
-  idea: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  ideaText: {
-    fontFamily: fonts.body,
-    fontSize: 12.5,
-    color: colors.textDark,
   },
 
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
