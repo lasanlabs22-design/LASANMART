@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -26,11 +26,13 @@ import { businessSectors } from '../data/businessSectors';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import TrustPanel from '../components/TrustPanel';
 import {
+  fetchMyListing,
   uploadPhoto,
   saveContactImages,
   saveContactProfile,
 } from '../api/client';
 import { verifiedPhoneNumber } from '../lib/phoneAuth';
+import { LISTING_TEXT, MyListing } from '../lib/local';
 import HeaderInset from '../components/HeaderInset';
 import { shareProfile } from '../lib/shareProfile';
 
@@ -112,6 +114,20 @@ export default function MyAccountScreen() {
     !!profile.sector && !businessSectors.some((s) => s.label === profile.sector)
   );
   const [sectorOpen, setSectorOpen] = useState(false);
+
+  // Fresh each visit, as the team may have just approved it
+  const [listing, setListing] = useState<MyListing | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      if (!verifiedPhone) {
+        setListing(null);
+        return;
+      }
+      fetchMyListing()
+        .then(setListing)
+        .catch(() => {});
+    }, [verifiedPhone])
+  );
 
   const setField = (key: keyof UserProfile, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -478,8 +494,19 @@ export default function MyAccountScreen() {
             )}
           </TouchableOpacity>
 
-          {/* Uploads — a short row of its own */}
+          {/* Their listing in Local, and their uploads */}
           <View style={[styles.listCard, { marginTop: 12 }]}>
+            <LinkRow
+              icon={listing ? 'storefront-outline' : 'store-plus-outline'}
+              title={listing ? 'My listing' : 'List my business'}
+              subtitle={
+                listing
+                  ? LISTING_TEXT[listing.status]
+                  : "Get found by customers near you. It's free."
+              }
+              onPress={() => navigation.getParent()?.navigate('ListBusiness')}
+            />
+            <View style={styles.rowDivider} />
             <LinkRow
               icon="play-box-multiple-outline"
               title="My Vibes"
