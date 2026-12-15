@@ -166,7 +166,7 @@ export const faqs: Faq[] = [
     id: 'l2',
     question: 'How do I list my business?',
     answer:
-      'Open Local and tap the purple card. Add your services and location, verify your phone number and send it. Our team checks every listing and notifies you when it is live. Listing is free.',
+      'Open Local and tap the purple card, or tap List my business in My Account. Add your services and location, verify your phone number and send it. Our team checks every listing and notifies you when it is live. Listing is free.',
     category: 'local',
   },
   {
