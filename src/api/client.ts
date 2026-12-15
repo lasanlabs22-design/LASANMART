@@ -1,4 +1,5 @@
 import { getAuthToken } from '../lib/phoneAuth';
+import type { LocalBusiness, MyListing } from '../lib/local';
 
 /**
  * Everything that talks to the Lasan Mart backend lives here.
@@ -900,6 +901,88 @@ export async function requestVibesAccess(
   }
 }
 
+/* ---------------- Local ---------------- */
+
+const toLocal = (b: any): LocalBusiness => ({
+  id: b.id,
+  name: b.name,
+  categoryId: b.category,
+  services: b.services || [],
+  area: b.area,
+  city: b.city,
+  latitude: b.latitude,
+  longitude: b.longitude,
+  about: b.about,
+  address: b.address,
+  phone: b.phone,
+  photos: b.photos || [],
+});
+
+const toMyListing = (b: any): MyListing => ({
+  ...toLocal(b),
+  status: b.status,
+  reviewNote: b.review_note,
+});
+
+/** One call to /local, with a message we can show if it fails */
+async function localCall(
+  path: string,
+  failed: string,
+  options?: RequestInit
+): Promise<any> {
+  let res: Response;
+  try {
+    res = await fetchWithTimeout(`${API_URL}/local${path}`, options);
+  } catch {
+    throw new ApiError("Couldn't reach our servers.", true);
+  }
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(data?.error || failed);
+  return data;
+}
+
+/** Every live local business. Public, so browsing needs no sign-in. */
+export async function fetchLocalBusinesses(): Promise<LocalBusiness[]> {
+  const data = await localCall('', 'Could not load businesses.');
+  return (data?.businesses || []).map(toLocal);
+}
+
+/** This person's own listing, or null if they haven't made one */
+export async function fetchMyListing(): Promise<MyListing | null> {
+  const data = await localCall('/mine', 'Could not load your listing.');
+  return data?.business ? toMyListing(data.business) : null;
+}
+
+/** Lists their business, or replaces it. The team checks it either way. */
+export async function saveMyListing(payload: {
+  name: string;
+  category: string;
+  services: string[];
+  about: string;
+  address: string;
+  area: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  photos: string[];
+  /** They agreed to these details being public */
+  agreed: boolean;
+  ownerName: string;
+}): Promise<MyListing> {
+  const data = await localCall('/mine', 'Could not save your listing.', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return toMyListing(data.business);
+}
+
+export async function deleteMyListing(): Promise<void> {
+  await localCall('/mine', 'Could not remove your listing.', {
+    method: 'DELETE',
+  });
+}
 /* ---------------- Account ---------------- */
 
 /**
