@@ -80,7 +80,7 @@ const SLIDES: Slide[] = [
     ],
   },
 ];
-// Partners are asked on their own step after this (PartnerStepScreen)
+// Partners are asked on their own step after this (RoleChoiceScreen)
 
 export default function OnboardingScreen({ onDone }: { onDone: () => void }) {
   const listRef = useRef<FlatList>(null);
