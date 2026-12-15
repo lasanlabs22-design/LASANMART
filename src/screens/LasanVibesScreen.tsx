@@ -54,7 +54,7 @@ export default function LasanVibesScreen({ navigation }: any) {
 
   /**
    * Measure the real available height rather than calculating it.
-   * The tab bar and the system nav bar vary between devices, so any
+   * System bars vary between devices, so any
    * arithmetic here ends up slightly wrong somewhere — onLayout gives
    * us exactly what React Navigation handed this screen.
    */
@@ -63,7 +63,7 @@ export default function LasanVibesScreen({ navigation }: any) {
   /** The reel whose report sheet is open */
   const [reporting, setReporting] = useState<ApiReel | null>(null);
 
-  /** After the first load, coming back to the tab refreshes quietly
+  /** After the first load, coming back refreshes quietly
       instead of blanking the feed behind a spinner */
   const loadedOnce = useRef(false);
 
@@ -98,7 +98,7 @@ export default function LasanVibesScreen({ navigation }: any) {
     );
   }, []);
 
-  // Reload whenever the tab is opened, so new reels appear
+  // Reload whenever the screen is opened, so new reels appear
   useFocusEffect(
     useCallback(() => {
       load();
@@ -148,6 +148,18 @@ export default function LasanVibesScreen({ navigation }: any) {
     ]
   );
 
+  const backButton = (
+    <TouchableOpacity
+      style={[styles.myVibesButton, styles.backButton, { top: insets.top + 12 }]}
+      activeOpacity={0.85}
+      onPress={() => navigation.goBack()}
+      accessibilityRole="button"
+      accessibilityLabel="Back"
+    >
+      <MaterialCommunityIcons name="arrow-left" size={20} color={colors.white} />
+    </TouchableOpacity>
+  );
+
   /* ---------- States ---------- */
 
   if (loading) {
@@ -155,6 +167,7 @@ export default function LasanVibesScreen({ navigation }: any) {
       <View style={styles.centre}>
         <FocusAwareStatusBar style="light" />
         <ActivityIndicator color={colors.white} />
+        {backButton}
       </View>
     );
   }
@@ -192,6 +205,7 @@ export default function LasanVibesScreen({ navigation }: any) {
           />
           <Text style={styles.retryText}>Try again</Text>
         </TouchableOpacity>
+        {backButton}
       </View>
     );
   }
@@ -239,11 +253,13 @@ export default function LasanVibesScreen({ navigation }: any) {
         <Text style={styles.brandText}>Lasan Vibes</Text>
       </View>
 
+      {backButton}
+
       {/* My Vibes */}
       <TouchableOpacity
         style={[styles.myVibesButton, { top: insets.top + 12 }]}
         activeOpacity={0.85}
-        onPress={() => navigation.getParent()?.navigate('MyReels')}
+        onPress={() => navigation.navigate('MyReels')}
       >
         <MaterialCommunityIcons
           name="account-box-outline"
@@ -278,6 +294,7 @@ function ReelItem({
   onCaptionChanged: (id: string, caption: string) => void;
   onReport: (reel: ApiReel) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(
     'loading'
   );
@@ -525,7 +542,7 @@ function ReelItem({
       </View>
 
       {/* Caption */}
-      <View style={styles.bottomRow}>
+      <View style={[styles.bottomRow, { paddingBottom: 24 + insets.bottom }]}>
         <View style={styles.captionArea}>
           <View style={styles.userRow}>
             <View style={styles.avatarRing}>
@@ -756,6 +773,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+
+  backButton: { left: 16, right: undefined },
 
   /* Raised well clear of the bottom edge, so it falls under the thumb */
   actions: {

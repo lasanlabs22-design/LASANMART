@@ -57,7 +57,7 @@ export default function HomeScreen() {
   );
 
   const openReel = () => {
-    navigation.navigate('Lasan Vibes');
+    navigation.getParent()?.navigate('Lasan Vibes');
   };
 
   const openAddReel = () => {

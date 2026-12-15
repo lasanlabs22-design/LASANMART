@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HomeScreen from '../screens/HomeScreen';
-import LasanVibesScreen from '../screens/LasanVibesScreen';
+import LocalScreen from '../screens/LocalScreen';
 import MyRequestsScreen from '../screens/MyRequestsScreen';
 import MyAccountScreen from '../screens/MyAccountScreen';
 import CenterTabButton from '../components/CenterTabButton';
@@ -65,8 +65,8 @@ export default function BottomTabNavigator({ navigation }: any) {
           // and most Indian apps do it
           if (route.name === 'Home') {
             iconName = focused ? 'home' : 'home-outline';
-          } else if (route.name === 'Lasan Vibes') {
-            iconName = focused ? 'play-circle' : 'play-circle-outline';
+          } else if (route.name === 'Local') {
+            iconName = focused ? 'storefront' : 'storefront-outline';
           } else if (route.name === 'My Requests') {
             iconName = focused
               ? 'checkmark-done-circle'
@@ -80,7 +80,7 @@ export default function BottomTabNavigator({ navigation }: any) {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Lasan Vibes" component={LasanVibesScreen} />
+      <Tab.Screen name="Local" component={LocalScreen} />
 
       <Tab.Screen
         name="Tools"
