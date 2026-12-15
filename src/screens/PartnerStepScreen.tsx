@@ -1,5 +1,11 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  BackHandler,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
@@ -18,12 +24,28 @@ const ROLES = [
 ];
 
 /**
- * Between onboarding and login. Like Messenger beside Facebook: anyone
- * who also does the work gets pointed at Lasan Hub, the partner app.
- * Entirely optional — "No" carries straight on to login.
+ * For anyone who said they offer services (RoleChoiceScreen). Like
+ * Messenger beside Facebook: whoever does the work gets pointed at
+ * Lasan Hub, the partner app. Entirely optional — "I'm here as a
+ * business" carries straight on to login.
  */
-export default function PartnerStepScreen({ onDone }: { onDone: () => void }) {
+export default function PartnerStepScreen({
+  onDone,
+  onBack,
+}: {
+  onDone: () => void;
+  onBack: () => void;
+}) {
   const [role, setRole] = useState<string | null>(null);
+
+  // No navigator here yet, so without this Android's back would close the app
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onBack]);
 
   const getHub = () => {
     if (!role) return;
@@ -57,7 +79,7 @@ export default function PartnerStepScreen({ onDone }: { onDone: () => void }) {
 
           <Text style={styles.eyebrow}>ONE QUICK QUESTION</Text>
           <Text style={styles.title}>
-            Are you also a creator,{'\n'}vendor or freelancer?
+            What kind of work{'\n'}do you do?
           </Text>
           <Text style={styles.subtitle}>
             Lasan Hub is our app for the people who do the work. Join the
@@ -124,7 +146,7 @@ export default function PartnerStepScreen({ onDone }: { onDone: () => void }) {
               activeOpacity={0.9}
               onPress={carryOn}
             >
-              <Text style={styles.primaryText}>No, I'm here as a business</Text>
+              <Text style={styles.primaryText}>I'm here as a business</Text>
               <MaterialCommunityIcons
                 name="arrow-right"
                 size={18}

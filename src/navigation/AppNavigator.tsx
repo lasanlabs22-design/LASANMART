@@ -3,7 +3,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
 import { usePushNotifications } from '../hooks/usePushNotifications';
-import { trackScreen } from '../lib/analytics';
+import { events, trackScreen } from '../lib/analytics';
 import LoginScreen from '../screens/LoginScreen';
 import BottomTabNavigator from './BottomTabNavigator';
 import ReelPlayerScreen from '../screens/ReelPlayerScreen';
@@ -25,6 +25,7 @@ import MyReelsScreen from '../screens/MyReelsScreen';
 import PhoneAuthScreen from '../screens/PhoneAuthScreen';
 import FreelancerRequestScreen from '../screens/FreelancerRequestScreen';
 import OnBoardingScreen from '../screens/OnBoardingScreen';
+import RoleChoiceScreen from '../screens/RoleChoiceScreen';
 import PartnerStepScreen from '../screens/PartnerStepScreen';
 import InfluencerProfileScreen from '../screens/InfluencerProfileScreen';
 import CommunityGuidelinesScreen from '../screens/CommunityGuidelinesScreen';
@@ -42,8 +43,10 @@ export default function AppNavigator() {
    * someone who hasn't committed hasn't really seen it.
    */
   const [seenIntro, setSeenIntro] = useState(false);
-  /** The optional "are you also a partner?" step, same lifetime as the intro */
-  const [seenPartnerStep, setSeenPartnerStep] = useState(false);
+  /** Where they are between the intro and login, same lifetime as the intro */
+  const [entryStep, setEntryStep] = useState<'choice' | 'partner' | 'login'>(
+    'choice'
+  );
 
   /* Screen tracking. Firebase works out time-on-screen from the gap
      between one screen view and the next, so logging the change is
@@ -56,9 +59,27 @@ export default function AppNavigator() {
     return <OnBoardingScreen onDone={() => setSeenIntro(true)} />;
   }
 
-  // Then, before login, point partners at Lasan Hub
-  if (!loginMethod && !seenPartnerStep) {
-    return <PartnerStepScreen onDone={() => setSeenPartnerStep(true)} />;
+  // Then which side they're on: businesses go straight to login
+  if (!loginMethod && entryStep === 'choice') {
+    return (
+      <RoleChoiceScreen
+        onBusiness={() => {
+          events.partnerStepAnswered('business', false);
+          setEntryStep('login');
+        }}
+        onServices={() => setEntryStep('partner')}
+      />
+    );
+  }
+
+  // and people who do the work are pointed at Lasan Hub
+  if (!loginMethod && entryStep === 'partner') {
+    return (
+      <PartnerStepScreen
+        onDone={() => setEntryStep('login')}
+        onBack={() => setEntryStep('choice')}
+      />
+    );
   }
 
   return (
