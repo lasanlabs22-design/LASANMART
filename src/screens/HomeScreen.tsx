@@ -12,6 +12,7 @@ import CustomRequirementBanner from '../screens/CustomRequirementBanner';
 import HireTalent from '../components/HireTalent';
 import BusinessIdeasBanner from '../components/BusinessIdeasBanner';
 import HomeGreeting from '../components/HomeGreeting';
+import AdBanners from '../components/AdBanners';
 import { useAuth } from '../context/AuthContext';
 import { fetchUnreadCount, fetchReels, ApiReel } from '../api/client';
 import {
@@ -146,6 +147,8 @@ export default function HomeScreen() {
           onItemPress={(item) => openServiceRequest(item, 'offline')}
           onViewAll={() => openAllServices('offline')}
         />
+
+        <AdBanners />
 
         {/* Straight after the services they bundle */}
         <PlansCarousel data={plans} onPlanPress={openPlanEnquiry} />
