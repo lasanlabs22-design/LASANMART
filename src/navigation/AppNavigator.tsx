@@ -6,6 +6,9 @@ import { usePushNotifications } from '../hooks/usePushNotifications';
 import { events, trackScreen } from '../lib/analytics';
 import LoginScreen from '../screens/LoginScreen';
 import BottomTabNavigator from './BottomTabNavigator';
+import LasanVibesScreen from '../screens/LasanVibesScreen';
+import LocalBusinessScreen from '../screens/LocalBusinessScreen';
+import ListBusinessScreen from '../screens/ListBusinessScreen';
 import ReelPlayerScreen from '../screens/ReelPlayerScreen';
 import CustomRequirementScreen from '../screens/CustomRequirementScreen';
 import InfluencerSelectionScreen from '../screens/InfluencerSelectionScreen';
@@ -122,7 +125,11 @@ function RootStack({ initialRoute }: { initialRoute: string }) {
       <Stack.Screen name="Login" component={LoginScreen} />
       <Stack.Screen name="Main" component={BottomTabNavigator} />
 
+      <Stack.Screen name="LocalBusiness" component={LocalBusinessScreen} />
+      <Stack.Screen name="ListBusiness" component={ListBusinessScreen} />
+
       {/* Full-screen takeover */}
+      <Stack.Screen name="Lasan Vibes" component={LasanVibesScreen} />
       <Stack.Screen
         name="ReelPlayer"
         component={ReelPlayerScreen}
