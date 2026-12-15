@@ -70,6 +70,9 @@ export function usePushNotifications() {
       } else if (data?.type === 'vibes') {
         // A posting decision — that screen shows approved or declined
         navigation.navigate('AddReel');
+      } else if (data?.type === 'local') {
+        // Their listing was approved, or needs something fixed
+        navigation.navigate('ListBusiness');
       }
 
       // So a later remount doesn't route there again

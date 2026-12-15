@@ -28,6 +28,7 @@ import HeaderInset from '../components/HeaderInset';
 const META: Record<string, { icon: string; color: string }> = {
   status: { icon: 'progress-check', color: '#3A86FF' },
   welcome: { icon: 'hand-wave', color: '#FF6B35' },
+  local: { icon: 'storefront-outline', color: '#5F259F' },
 };
 
 function timeAgo(iso: string): string {
@@ -116,6 +117,8 @@ export default function NotificationsScreen({ navigation }: any) {
     // Anything tied to a request sends them to their requests list
     if (item.request_id) {
       navigation.navigate('Main', { screen: 'My Requests' });
+    } else if (item.type === 'local') {
+      navigation.navigate('ListBusiness');
     }
   };
 

@@ -2,13 +2,14 @@ export type Faq = {
   id: string;
   question: string;
   answer: string;
-  category: 'requests' | 'account' | 'vibes' | 'tools' | 'general';
+  category: 'requests' | 'account' | 'local' | 'vibes' | 'tools' | 'general';
 };
 
 export const faqCategories = [
   { key: 'general', label: 'General', icon: 'help-circle-outline' },
   { key: 'requests', label: 'Requests', icon: 'clipboard-text-outline' },
   { key: 'account', label: 'Account', icon: 'account-outline' },
+  { key: 'local', label: 'Local', icon: 'storefront-outline' },
   { key: 'vibes', label: 'Lasan Vibes', icon: 'play-circle-outline' },
   { key: 'tools', label: 'Tools', icon: 'apps' },
 ] as const;
@@ -151,6 +152,29 @@ export const faqs: Faq[] = [
     answer:
       'Go to Settings and tap Log Out. That clears the saved profile from this device, and the next person can enter and verify their own number.',
     category: 'account',
+  },
+
+  /* ---------- Local ---------- */
+  {
+    id: 'l1',
+    question: 'What is Local?',
+    answer:
+      'A directory of businesses near you, from plumbers to cafes. Search or pick a category, then call or WhatsApp the business directly. You do not need an account to look.',
+    category: 'local',
+  },
+  {
+    id: 'l2',
+    question: 'How do I list my business?',
+    answer:
+      'Open Local and tap the purple card. Add your services and location, verify your phone number and send it. Our team checks every listing and notifies you when it is live. Listing is free.',
+    category: 'local',
+  },
+  {
+    id: 'l3',
+    question: 'Who can see my business details?',
+    answer:
+      'Everyone using Lasan Mart can see the details on your listing, including your phone number. You can change or remove it at any time from the purple card in Local.',
+    category: 'local',
   },
 
   /* ---------- Lasan Vibes ---------- */
