@@ -51,7 +51,7 @@ export default function BusinessIdeasBanner({ onPress }: Props) {
                 <Text style={styles.tagText}>FREE · 20+ SECTORS</Text>
               </View>
             </View>
-            <Text style={styles.title}>Business Ideas</Text>
+            <Text style={styles.title}>Business{'\n'}Marketing Ideas</Text>
             <Text style={styles.subtitle}>
               See what's working for businesses like yours
             </Text>
@@ -79,7 +79,8 @@ const styles = StyleSheet.create({
     // A floor, not a fixed size: on narrow phones or with large text
     // the copy wraps, and the card grows instead of cutting it off
     minHeight: CARD_HEIGHT,
-    paddingVertical: 14,
+    // Tight, so the two-line title doesn't stretch the card and crop the art
+    paddingVertical: 9,
     paddingHorizontal: 16,
     overflow: 'hidden',
     backgroundColor: '#3B0A78',
@@ -92,7 +93,7 @@ const styles = StyleSheet.create({
   bannerImage: { borderRadius: 20 },
   // The artwork starts a little past halfway across
   textArea: { width: '56%' },
-  tagRow: { flexDirection: 'row', marginBottom: 6 },
+  tagRow: { flexDirection: 'row', marginBottom: 4 },
   tag: {
     backgroundColor: 'rgba(255,209,102,0.22)',
     borderRadius: 5,
@@ -108,6 +109,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fonts.display,
     fontSize: 19,
+    lineHeight: 21,
     color: colors.white,
     letterSpacing: -0.4,
     marginBottom: 3,
@@ -123,7 +125,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 4,
-    marginTop: 10,
+    marginTop: 7,
     backgroundColor: ACCENT,
     borderRadius: 999,
     paddingHorizontal: 12,
