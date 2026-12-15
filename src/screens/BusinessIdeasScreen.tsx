@@ -67,7 +67,7 @@ export default function BusinessIdeasScreen({ navigation }: any) {
             color={colors.white}
           />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Business Ideas</Text>
+        <Text style={styles.headerTitle}>Business Marketing Ideas</Text>
         <View style={{ width: 38 }} />
       </View>
 
