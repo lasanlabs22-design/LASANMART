@@ -44,6 +44,14 @@
     "prettier": "^3.9.6",
     "typescript": "~6.0.3"
   },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7",
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.13"
+    }
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
