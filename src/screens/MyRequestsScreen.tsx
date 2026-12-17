@@ -25,6 +25,7 @@ import {
   ApiError,
 } from '../api/client';
 import FeedbackSheet from '../components/FeedbackSheet';
+import { REGISTRATION_SOURCE } from '../data/registrations';
 import HeaderInset from '../components/HeaderInset';
 
 const TYPE_META: Record<string, { label: string; icon: string }> = {
@@ -160,10 +161,11 @@ export default function MyRequestsScreen() {
   const openPost = () => navigation.getParent()?.navigate('PostRequest');
 
   const renderItem = ({ item }: { item: SavedRequest }) => {
-    const type = TYPE_META[item.type] || {
-      label: item.type,
-      icon: 'file-outline',
-    };
+    // Registrations go out as 'custom'; their details say what they are
+    const type =
+      item.type === 'custom' && item.details?.source === REGISTRATION_SOURCE
+        ? { label: 'Company Registration', icon: 'domain' }
+        : TYPE_META[item.type] || { label: item.type, icon: 'file-outline' };
     const status = STATUS_META[item.status] || STATUS_META.new;
     const isHighlighted = item.id === highlightId;
 
