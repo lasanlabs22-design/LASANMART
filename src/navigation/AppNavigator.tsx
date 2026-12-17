@@ -18,6 +18,7 @@ import LasanToolsScreen from '../screens/LasanToolsScreen';
 import QuotationScreen from '../screens/QuotationScreen';
 import LocationPickerScreen from '../screens/LocationPickerScreen';
 import PlanEnquiryScreen from '../screens/PlanEnquiryScreen';
+import CompanyRegistrationScreen from '../screens/CompanyRegistrationScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import ToolEnquiryScreen from '../screens/ToolEnquiryScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
@@ -187,6 +188,11 @@ function RootStack({ initialRoute }: { initialRoute: string }) {
       <Stack.Screen
         name="PlanEnquiry"
         component={PlanEnquiryScreen}
+        options={{ presentation: 'modal' }}
+      />
+      <Stack.Screen
+        name="CompanyRegistration"
+        component={CompanyRegistrationScreen}
         options={{ presentation: 'modal' }}
       />
       <Stack.Screen
