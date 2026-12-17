@@ -14,6 +14,7 @@ import { colors } from '../theme/colors';
 import { fonts } from '../theme/typography';
 import { search, SearchResult, POPULAR_SEARCHES } from '../data/searchIndex';
 import { plans } from '../data/plans';
+import { allRegistrationTypes } from '../data/registrations';
 import { serviceRoute } from '../data/homeCategories';
 import HeaderInset from '../components/HeaderInset';
 
@@ -51,6 +52,9 @@ export default function SearchScreen({ navigation }: any) {
       if (plan) navigation.replace('PlanEnquiry', { plan });
     } else if (a.type === 'idea') {
       navigation.replace('BusinessIdeas');
+    } else if (a.type === 'registration') {
+      const type = allRegistrationTypes.find((t) => t.id === a.typeId);
+      if (type) navigation.replace('CompanyRegistration', { type });
     } else {
       navigation.replace('LasanTools');
     }

@@ -13,6 +13,8 @@ import HireTalent from '../components/HireTalent';
 import BusinessIdeasBanner from '../components/BusinessIdeasBanner';
 import HomeGreeting from '../components/HomeGreeting';
 import AdBanners from '../components/AdBanners';
+import CompanyRegistrations from '../components/CompanyRegistrations';
+import { RegistrationType } from '../data/registrations';
 import { useAuth } from '../context/AuthContext';
 import { fetchUnreadCount, fetchReels, ApiReel } from '../api/client';
 import {
@@ -97,6 +99,10 @@ export default function HomeScreen() {
     navigation.getParent()?.navigate('PlanEnquiry', { plan });
   };
 
+  const openRegistration = (type: RegistrationType) => {
+    navigation.getParent()?.navigate('CompanyRegistration', { type });
+  };
+
   const openServiceRequest = (
     service: CategoryItem,
     category: 'online' | 'offline'
@@ -157,6 +163,10 @@ export default function HomeScreen() {
           onInfluencersPress={openInfluencerSelection}
           onFreelancersPress={openFreelancers}
         />
+
+        {/* Another thing a business hires us for, and light cards
+            between the dark Hire Talent and Bespoke ones */}
+        <CompanyRegistrations onTypePress={openRegistration} />
 
         {/* Our work, just before "tell us your idea" — and it keeps the
             dark Hire Talent cards and Bespoke banner apart. Hidden

@@ -6,6 +6,7 @@ import {
 import { businessSectors } from './businessSectors';
 import { plans } from './plans';
 import { businessIdeas } from './businessIdeas';
+import { allRegistrationTypes } from './registrations';
 
 export type SearchResult = {
   id: string;
@@ -13,13 +14,41 @@ export type SearchResult = {
   sublabel: string;
   icon: string;
   color: string;
-  kind: 'service' | 'plan' | 'idea' | 'tool';
+  kind: 'service' | 'plan' | 'idea' | 'tool' | 'registration';
   /** What tapping this result should open */
   action:
     | { type: 'service'; service: CategoryItem; category: 'online' | 'offline' }
     | { type: 'plan'; planId: string }
     | { type: 'idea'; sectorId: string }
-    | { type: 'tool' };
+    | { type: 'tool' }
+    | { type: 'registration'; typeId: string };
+};
+
+/** Words that mean "register a business" in general — match every kind */
+const REGISTRATION_WORDS = [
+  'company registration',
+  'registration',
+  'register company',
+  'register business',
+  'incorporation',
+  'new company',
+  'startup',
+  'gst registration',
+  'msme',
+  'udyam',
+  'trademark',
+];
+
+/** Shorthand people use for each kind */
+const REGISTRATION_KEYWORDS: Record<string, string[]> = {
+  'pvt-ltd': ['pvt ltd', 'private limited', 'pvt', 'private company'],
+  llp: ['llp', 'limited liability'],
+  opc: ['opc', 'one person', 'single owner company'],
+  partnership: ['partnership', 'partnership deed', 'firm'],
+  proprietorship: ['proprietor', 'proprietorship', 'sole', 'shop registration'],
+  'section-8': ['section 8', 'ngo', 'non profit', 'nonprofit', 'trust', 'charity'],
+  'public-ltd': ['public limited', 'public company', 'ltd'],
+  'not-sure': ['which company', 'help me choose'],
 };
 
 /**
@@ -198,6 +227,41 @@ export function search(rawQuery: string): SearchResult[] {
           color: '#12B3A0',
           kind: 'idea',
           action: { type: 'idea', sectorId: s.id },
+        },
+      });
+    }
+  });
+
+  /* ---- Company registrations ---- */
+  // Plain substring matches only: the letters-in-order fallback finds
+  // "led" inside "Limited Liability…" and floods the list
+  const plain = (needle: string, hay: string) => {
+    const s = fuzzyScore(needle, hay);
+    return s >= 70 ? s : 0;
+  };
+  const generalScore = Math.max(
+    ...REGISTRATION_WORDS.map((w) => plain(q, w))
+  );
+
+  allRegistrationTypes.forEach((t) => {
+    const score = Math.max(
+      plain(q, t.label.toLowerCase()),
+      plain(q, t.short.toLowerCase()),
+      ...(REGISTRATION_KEYWORDS[t.id] || []).map((k) => plain(q, k) - 5),
+      generalScore - 12
+    );
+
+    if (score > 0) {
+      scored.push({
+        score,
+        result: {
+          id: t.id,
+          label: t.id === 'not-sure' ? 'Help me choose a company type' : t.label,
+          sublabel: 'Company Registration',
+          icon: t.icon,
+          color: t.gradient[0],
+          kind: 'registration',
+          action: { type: 'registration', typeId: t.id },
         },
       });
     }
