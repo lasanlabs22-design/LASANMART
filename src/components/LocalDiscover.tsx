@@ -31,6 +31,8 @@ import { LISTING_TEXT, MyListing } from '../lib/local';
 
 /** Two rows of five, the last one being "More" */
 const FIRST_CATEGORIES = 9;
+/** Category tiles per row, matching Home's service rows */
+const PER_ROW = 5;
 /** Two rows of four before "View all" */
 const FIRST_SERVICES = 8;
 /** The owner's card sits after this many sections */
@@ -117,20 +119,36 @@ function Categories({ onOpen }: { onOpen: (target: LocalTarget) => void }) {
     ? localCategories
     : localCategories.slice(0, FIRST_CATEGORIES);
 
+  const tiles = shown.map((c) => (
+    <CategoryTile
+      key={c.id}
+      label={c.label}
+      category={c}
+      onPress={() => onOpen({ categoryId: c.id })}
+    />
+  ));
+  if (!showAll) {
+    tiles.push(
+      <CategoryTile key="more" label="More" onPress={() => setShowAll(true)} />
+    );
+  }
+
+  // Explicit rows rather than flexWrap: on some phones five 20% tiles
+  // round to a hair over the row width, the fifth wraps, and a gap opens
+  // on the right (seen on a vivo, never on the emulator)
+  const rows: React.ReactNode[][] = [];
+  for (let i = 0; i < tiles.length; i += PER_ROW) {
+    rows.push(tiles.slice(i, i + PER_ROW));
+  }
+
   return (
     <View>
       <View style={styles.grid}>
-        {shown.map((c) => (
-          <CategoryTile
-            key={c.id}
-            label={c.label}
-            category={c}
-            onPress={() => onOpen({ categoryId: c.id })}
-          />
+        {rows.map((row, i) => (
+          <View key={i} style={[styles.gridRow, i > 0 && styles.gridRowGap]}>
+            {row}
+          </View>
         ))}
-        {!showAll && (
-          <CategoryTile label="More" onPress={() => setShowAll(true)} />
-        )}
       </View>
       {showAll && <Less onPress={() => setShowAll(false)} />}
     </View>
@@ -377,13 +395,12 @@ const styles = StyleSheet.create({
   body: { paddingBottom: 48 },
 
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     paddingHorizontal: 10,
     paddingTop: 16,
-    rowGap: 10,
   },
-  tile: { width: '20%', alignItems: 'center', paddingHorizontal: 4 },
+  gridRow: { flexDirection: 'row' },
+  gridRowGap: { marginTop: 10 },
+  tile: { width: `${100 / PER_ROW}%`, alignItems: 'center', paddingHorizontal: 4 },
   moreIcon: {
     width: 52,
     height: 52,
