@@ -2,7 +2,6 @@ import { Linking } from 'react-native';
 
 /**
  * Lasan Hub — the partner app for creators, vendors and freelancers.
- * Until Hub is published, Play shows "item not found" for this link.
  */
 export const HUB_PACKAGE = 'com.lasanhub.app';
 

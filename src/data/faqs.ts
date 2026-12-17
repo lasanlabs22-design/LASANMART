@@ -48,7 +48,7 @@ export const faqs: Faq[] = [
     id: 'g5',
     question: 'I provide these services. Can I work with you?',
     answer:
-      'Yes — that is what Lasan Hub is for. It is a separate app for creators, vendors and freelancers who want work from businesses using Lasan Mart. Call our support team and we will get you set up.',
+      'Yes — that is what Lasan Hub is for. It is a separate app for creators, vendors and freelancers who want work from businesses using Lasan Mart. Get Lasan Hub from the Google Play Store and sign up with your phone number. Our team checks every profile before it goes live.',
     category: 'general',
   },
 
